@@ -7,7 +7,7 @@ import { handleCircleApiRequest } from './server/circle-api.js'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const appUrl = (env.VITE_APP_URL || '').trim().replace(/\/$/, '')
-  const ogImageUrl = appUrl ? `${appUrl}/og-preview.png` : '/og-preview.png'
+  const ogImageUrl = appUrl ? `${appUrl}/api/og` : '/api/og'
 
   return {
     build: {
