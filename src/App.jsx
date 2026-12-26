@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import './App.css'
 
 import { ethers } from 'ethers'
@@ -124,18 +124,126 @@ const DASHBOARD_FILTERS = [
 ]
 
 const WALLET_MODE_STORAGE_KEY = 'arc-escrow-wallet-mode'
+const PALETTE_STORAGE_KEY = 'arc-escrow-palette'
 
-function getInitialTheme() {
+const CINEMATIC_PALETTES = [
+  { id: 'ocean-solitude', name: 'Ocean Solitude', stops: ['#EAF3F5', '#78B0BE', '#244A73', '#07111F'] },
+  { id: 'parisian-dawn', name: 'Parisian Dawn', stops: ['#F8F2EC', '#D6A4A8', '#5E758E', '#171C24'] },
+  { id: 'nordic-winter', name: 'Nordic Winter', stops: ['#EFF4F6', '#9CB8C6', '#335B5E', '#0D171C'] },
+  { id: 'tokyo-midnight', name: 'Tokyo Midnight', stops: ['#F4E6D2', '#E59654', '#1F6E6A', '#0A1114'] },
+  { id: 'california-haze', name: 'California Haze', stops: ['#FCE3C4', '#E08266', '#6A587B', '#181722'] },
+  { id: 'hong-kong-1962', name: 'Hong Kong 1962', stops: ['#F7DFC2', '#B23532', '#265952', '#120A0A'] },
+  { id: 'arrakis-gold', name: 'Arrakis Gold', stops: ['#FAF0DC', '#E2AF6F', '#9E5B34', '#1A130F'] },
+  { id: 'silver-gelatin', name: 'Silver Gelatin', stops: ['#F4F3EE', '#BAB8B1', '#545558', '#0D0E10'] },
+  { id: 'roman-afternoon', name: 'Roman Afternoon', stops: ['#FAF1E1', '#D97B54', '#5E6B47', '#1C1612'] },
+  { id: 'seoul-afterglow', name: 'Seoul Afterglow', stops: ['#F2EDF6', '#D47B9E', '#3A589C', '#0C1020'] },
+]
+
+function getInitialPalette() {
   if (typeof window === 'undefined') {
-    return 'light'
+    return 'ocean-solitude'
   }
 
-  const savedTheme = window.localStorage.getItem('arc-escrow-theme')
-  if (savedTheme === 'light' || savedTheme === 'dark') {
-    return savedTheme
-  }
+  const savedPalette = window.localStorage.getItem(PALETTE_STORAGE_KEY)
+  return CINEMATIC_PALETTES.some((palette) => palette.id === savedPalette) ? savedPalette : 'ocean-solitude'
+}
 
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+// Serif display treatment from the cinematic gradient studies: the second
+// word of a heading is set in italic. Text content is unchanged.
+function SerifHeadingText({ text }) {
+  const [firstWord, secondWord, ...rest] = text.split(' ')
+  if (!secondWord) {
+    return text
+  }
+  return (
+    <>
+      {firstWord} <em className="serif-italic">{secondWord}</em>
+      {rest.length > 0 ? ` ${rest.join(' ')}` : ''}
+    </>
+  )
+}
+
+// Arc mark from the prototype: an arc with three nodes, lit by the palette.
+function ArcMark() {
+  return (
+    <svg className="brand-mark" viewBox="0 0 34 34" aria-hidden="true">
+      <path d="M4 26 C8 12 26 12 30 26" fill="none" stroke="var(--p2)" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="4" cy="26" r="3.4" fill="var(--p1)" />
+      <circle cx="30" cy="26" r="3.4" fill="var(--p1)" />
+      <circle cx="17" cy="13.5" r="3.4" fill="var(--p2)" />
+    </svg>
+  )
+}
+
+function TabIcon({ id }) {
+  const common = {
+    viewBox: '0 0 24 24',
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: '1.9',
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': true,
+  }
+  switch (id) {
+    case 'seller':
+      return (
+        <svg {...common}>
+          <path d="M12 5v14M5 12h14" />
+        </svg>
+      )
+    case 'buyer':
+      return (
+        <svg {...common}>
+          <path d="M10 14a5 5 0 0 0 7.07 0l2.83-2.83a5 5 0 0 0-7.07-7.07L11 5.93" />
+          <path d="M14 10a5 5 0 0 0-7.07 0L4.1 12.83a5 5 0 0 0 7.07 7.07L13 18.07" />
+        </svg>
+      )
+    case 'manage':
+      return (
+        <svg {...common}>
+          <path d="M4 6h16M4 12h16M4 18h10" />
+        </svg>
+      )
+    case 'faq':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M9.5 9.3a2.6 2.6 0 1 1 3.4 2.5c-.7.3-.9.8-.9 1.7" />
+          <path d="M12 17.2h.01" />
+        </svg>
+      )
+    default:
+      return (
+        <svg {...common}>
+          <path d="M4 11.5 12 4l8 7.5" />
+          <path d="M6 10v9h12v-9" />
+        </svg>
+      )
+  }
+}
+
+const STEPPER_STATES = ['Created', 'Funded', 'Delivered', 'Released']
+
+function EscrowStepper({ state }) {
+  const stateIndex = STEPPER_STATES.indexOf(state)
+  const currentIndex = stateIndex === -1 ? 0 : stateIndex
+  return (
+    <ol className="stepper" aria-label={`Escrow progress${state ? `: ${state}` : ''}`}>
+      {STEPPER_STATES.map((step, index) => (
+        <li
+          key={step}
+          className={`stepper__step${index < currentIndex ? ' stepper__step--done' : ''}${
+            index === currentIndex ? ' stepper__step--current' : ''
+          }`}
+          aria-current={index === currentIndex ? 'step' : undefined}
+        >
+          <span className="stepper__node" aria-hidden="true" />
+          <span className="stepper__label">{step}</span>
+        </li>
+      ))}
+    </ol>
+  )
 }
 
 function getExplorerUrl(path) {
@@ -309,11 +417,11 @@ function App() {
   const [isBusy, setIsBusy] = useState(false)
   const [copied, setCopied] = useState(false)
   const [activePage, setActivePage] = useState(getInitialPage)
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const [isWalletMenuOpen, setIsWalletMenuOpen] = useState(false)
+  const [isWalletSheetOpen, setIsWalletSheetOpen] = useState(false)
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false)
   const [hasCopiedWalletAddress, setHasCopiedWalletAddress] = useState(false)
-  const [theme, setTheme] = useState(getInitialTheme)
+  const [palette, setPalette] = useState(getInitialPalette)
+  const [isPaletteSheetOpen, setIsPaletteSheetOpen] = useState(false)
   // batchMaxCount: 1 disables ethers' JSON-RPC batching. The public Arc RPC rejects the combined
   // payloads a log scan produces, and ethers reports that as "could not coalesce error" or a rate
   // limit, killing the scan partway. One request per call completes reliably instead.
@@ -346,14 +454,14 @@ function App() {
     executeCircleContract,
     resetCircleState,
   } = useCircleWallet({
-    theme,
+    theme: 'dark',
     walletMode,
     setWalletMode,
     setError,
     setStatus,
     setIsBusy,
     setIsWalletModalOpen,
-    setIsWalletMenuOpen,
+    setIsWalletMenuOpen: setIsWalletSheetOpen,
     publicProvider,
   })
 
@@ -364,7 +472,6 @@ function App() {
     ? Boolean(circlePrimaryWallet?.address)
     : chainId === ARC_TESTNET.chainId.toString()
   const walletButtonLabel = activeWalletAddress ? shortenAddress(activeWalletAddress) : 'Connect Wallet'
-  const themeButtonLabel = theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
   const walletBalanceLabel = walletMode === 'circle' && circleWalletBalanceLabel
     ? circleWalletBalanceLabel
     : `${formatTokenAmount(walletBalance, tokenDecimals)} ${tokenSymbol}`
@@ -553,8 +660,7 @@ function App() {
     }
 
     window.location.hash = activePage
-    setIsMenuOpen(false)
-    setIsWalletMenuOpen(false)
+    setIsWalletSheetOpen(false)
   }, [activePage])
 
   useEffect(() => {
@@ -565,8 +671,7 @@ function App() {
     const handleHashChange = () => {
       const nextPage = getInitialPage()
       setActivePage((currentPage) => (currentPage === nextPage ? currentPage : nextPage))
-      setIsMenuOpen(false)
-      setIsWalletMenuOpen(false)
+      setIsWalletSheetOpen(false)
     }
 
     window.addEventListener('hashchange', handleHashChange)
@@ -648,29 +753,39 @@ function App() {
       return
     }
 
-    document.documentElement.dataset.theme = theme
-    document.documentElement.style.colorScheme = theme
-    window.localStorage.setItem('arc-escrow-theme', theme)
-  }, [theme])
+    document.documentElement.dataset.theme = 'dark'
+    document.documentElement.style.colorScheme = 'dark'
+  }, [])
 
   useEffect(() => {
-    if (!isWalletModalOpen || typeof window === 'undefined') {
+    if (typeof window === 'undefined') {
+      return
+    }
+
+    document.documentElement.dataset.palette = palette
+    window.localStorage.setItem(PALETTE_STORAGE_KEY, palette)
+  }, [palette])
+
+  useEffect(() => {
+    if ((!isWalletModalOpen && !isPaletteSheetOpen && !isWalletSheetOpen) || typeof window === 'undefined') {
       return undefined
     }
 
     const handleEscape = (event) => {
       if (event.key === 'Escape') {
         setIsWalletModalOpen(false)
+        setIsPaletteSheetOpen(false)
+        setIsWalletSheetOpen(false)
       }
     }
 
     window.addEventListener('keydown', handleEscape)
     return () => window.removeEventListener('keydown', handleEscape)
-  }, [isWalletModalOpen])
+  }, [isWalletModalOpen, isPaletteSheetOpen, isWalletSheetOpen])
 
   useEffect(() => {
     if (!activeWalletAddress) {
-      setIsWalletMenuOpen(false)
+      setIsWalletSheetOpen(false)
     }
   }, [activeWalletAddress])
 
@@ -902,7 +1017,7 @@ function App() {
     try {
       setIsBusy(true)
       setError('')
-      setIsWalletMenuOpen(false)
+      setIsWalletSheetOpen(false)
       setStatus('Refreshing wallet, balances, escrows, and transaction history...')
 
       if (walletMode === 'circle') {
@@ -1074,13 +1189,13 @@ function App() {
     setWalletMode(null)
     setWalletBalance(null)
     setAllowance(null)
-    setIsWalletMenuOpen(false)
+    setIsWalletSheetOpen(false)
     setError('')
     setStatus('Wallet disconnected from ArcEscrow. Connect again whenever you are ready.')
   }
 
   const openWalletModal = () => {
-    setIsWalletMenuOpen(false)
+    setIsWalletSheetOpen(false)
     setError('')
     if (!circleMessage && isCircleConfigured) {
       setCircleMessage('Use your email to request a Circle OTP, then verify it in the secure Circle window to connect ArcEscrow.')
@@ -1489,144 +1604,123 @@ function App() {
     setStatus(`Escrow #${escrow.id} removed from this dashboard view. The onchain escrow is unchanged.`)
   }
 
-  return (
-    <main className={`app-shell${isWalletModalOpen ? ' app-shell--wallet-modal-open' : ''}`}>
-      <header className="app-nav">
-        <a
-          className="app-nav__brand app-nav__brand-link"
-          href={`${APP_BASE_URL}/`}
-          aria-label="Open ArcEscrow website"
-        >
-          <img className="brand-logo" src="/arcescrow-mark.svg" alt="ArcEscrow logo" />
-          <div>
-            <p className="eyebrow brand-wordmark"><span className="brand-wordmark__arc">Arc</span>Escrow</p>
-            <strong>Arc Network escrow</strong>
-          </div>
-        </a>
-        <button
-          type="button"
-          className="hamburger-button"
-          aria-label="Toggle navigation menu"
-          aria-expanded={isMenuOpen}
-          onClick={() => setIsMenuOpen((current) => !current)}
-        >
-          <span />
-          <span />
-          <span />
-        </button>
-        <nav className={`app-nav__links ${isMenuOpen ? 'app-nav__links--open' : ''}`}>
-          {NAV_ITEMS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`nav-link ${activePage === item.id ? 'nav-link--active' : ''}`}
-              onClick={(event) => goToPage(item.id, event)}
-              aria-current={activePage === item.id ? 'page' : undefined}
-            >
-              {item.label}
-            </button>
-          ))}
-        </nav>
-      </header>
+  const activePalette = CINEMATIC_PALETTES.find((item) => item.id === palette) || CINEMATIC_PALETTES[0]
 
-      <div className="app-main">
-        <div className="workspace-topbar">
-          <div className="workspace-topbar__spacer" />
-          <div className="app-nav__meta workspace-topbar__meta">
-            <div className="nav-chip">
-              <span>Available Balance</span>
-              <strong>{walletBalanceLabel}</strong>
+  return (
+    <main className={`app-shell${isWalletModalOpen || isPaletteSheetOpen || isWalletSheetOpen ? ' app-shell--sheet-open' : ''}`}>
+      <header className="topbar">
+        <div className="topbar__inner">
+          <button
+            type="button"
+            className="brand"
+            onClick={(event) => goToPage('home', event)}
+            aria-label="ArcEscrow home"
+          >
+            <ArcMark />
+            <span className="brand__text">
+              <span className="brand__wordmark">
+                Arc<span className="brand__wordmark-accent">Escrow</span>
+              </span>
+              <span className="brand__sublabel">ARC NETWORK ESCROW</span>
+            </span>
+          </button>
+          <nav className="pill-nav" aria-label="Primary">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`pill-nav__link${activePage === item.id ? ' pill-nav__link--active' : ''}`}
+                onClick={(event) => goToPage(item.id, event)}
+                aria-current={activePage === item.id ? 'page' : undefined}
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
+          <div className="topbar__actions">
+            <div className="balance-chip" aria-label={`Available balance ${walletBalanceLabel}`}>
+              <span className="balance-chip__label">Balance</span>
+              <strong className="balance-chip__value">{walletBalanceLabel}</strong>
             </div>
             {hasConnectedWallet && !isCorrectNetwork && chainId ? (
-              <button type="button" className="button-secondary nav-switch-button" onClick={switchToArcTestnet} disabled={isBusy}>
+              <button type="button" className="button-accent topbar__switch" onClick={switchToArcTestnet} disabled={isBusy}>
                 Switch to Arc
               </button>
             ) : null}
-            <div className="nav-chip">
-              <span>Network</span>
-              <strong>{networkLabel}</strong>
-              {activePage === 'home' ? <span>Chain ID {activeChainId || ARC_TESTNET.chainId}</span> : null}
-            </div>
             <button
               type="button"
-              className="button-secondary nav-theme-button"
-              onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
-              aria-label={themeButtonLabel}
-              title={themeButtonLabel}
+              className="palette-swatch"
+              onClick={() => setIsPaletteSheetOpen(true)}
+              aria-haspopup="dialog"
+              aria-label={`Gradient palette: ${activePalette.name}. Change palette`}
+              title={`Gradient: ${activePalette.name}`}
             >
-              {theme === 'dark' ? (
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="nav-theme-button__icon">
-                  <path
-                    d="M12 3.75a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V4.5a.75.75 0 0 1 .75-.75Zm0 12.75a4.5 4.5 0 1 0 0-9 4.5 4.5 0 0 0 0 9Zm0 3.75a.75.75 0 0 1 .75.75v1.5a.75.75 0 0 1-1.5 0V21a.75.75 0 0 1 .75-.75ZM4.5 11.25a.75.75 0 0 1 0 1.5H3a.75.75 0 0 1 0-1.5h1.5Zm16.5 0a.75.75 0 0 1 0 1.5h-1.5a.75.75 0 0 1 0-1.5H21ZM6.47 5.41a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 0 1-1.06 1.06L6.47 6.47a.75.75 0 0 1 0-1.06Zm9.94 9.94a.75.75 0 0 1 1.06 0l1.06 1.06a.75.75 0 0 1-1.06 1.06l-1.06-1.06a.75.75 0 0 1 0-1.06ZM18.59 5.41a.75.75 0 0 1 0 1.06l-1.06 1.06a.75.75 0 1 1-1.06-1.06l1.06-1.06a.75.75 0 0 1 1.06 0Zm-11.06 9.94a.75.75 0 0 1 0 1.06l-1.06 1.06a.75.75 0 1 1-1.06-1.06l1.06-1.06a.75.75 0 0 1 1.06 0Z"
-                    fill="currentColor"
-                  />
-                </svg>
-              ) : (
-                <svg viewBox="0 0 24 24" aria-hidden="true" className="nav-theme-button__icon">
-                  <path
-                    d="M14.94 3.89a.75.75 0 0 1 .83.96 7.5 7.5 0 1 0 9.38 9.38.75.75 0 0 1 .96.83 9 9 0 1 1-11.17-11.17Z"
-                    fill="currentColor"
-                    transform="translate(-2 -2)"
-                  />
-                </svg>
-              )}
+              <span className="palette-swatch__circle" aria-hidden="true" />
             </button>
-            <div className="wallet-menu">
-              <button
-                type="button"
-                className={`wallet-button ${walletMode === 'circle' ? 'wallet-button--circle' : ''}`}
-                onClick={hasConnectedWallet ? () => setIsWalletMenuOpen((current) => !current) : openWalletModal}
-                disabled={isBusy}
-                aria-expanded={hasConnectedWallet ? isWalletMenuOpen : undefined}
-                aria-haspopup={hasConnectedWallet ? 'menu' : undefined}
-              >
-                {walletButtonLabel}
-              </button>
-              {hasConnectedWallet && isWalletMenuOpen ? (
-                <div className="wallet-menu__panel" role="menu" aria-label="Wallet actions">
-                  <div className="wallet-menu__meta">
-                    <span>{walletMode === 'circle' ? 'Circle Wallet' : 'Browser Wallet'}</span>
-                    <strong>{shortenAddress(activeWalletAddress)}</strong>
-                  </div>
-                  <button
-                    type="button"
-                    className="wallet-menu__action"
-                    onClick={handleCopyWalletAddress}
-                    role="menuitem"
-                  >
-                    {hasCopiedWalletAddress ? 'Address copied' : 'Copy address'}
-                  </button>
-                  <button
-                    type="button"
-                    className="wallet-menu__action"
-                    onClick={handleRefreshWallet}
-                    role="menuitem"
-                  >
-                    Refresh wallet
-                  </button>
-                  <button
-                    type="button"
-                    className="wallet-menu__action wallet-menu__action--danger"
-                    onClick={disconnectWallet}
-                    role="menuitem"
-                  >
-                    Disconnect
-                  </button>
-                </div>
-              ) : null}
-            </div>
+            <button
+              type="button"
+              className="connect-button"
+              onClick={hasConnectedWallet ? () => setIsWalletSheetOpen(true) : openWalletModal}
+              disabled={isBusy}
+              aria-haspopup="dialog"
+            >
+              <span
+                className={`connect-button__dot${hasConnectedWallet && isCorrectNetwork ? ' connect-button__dot--ok' : ''}`}
+                aria-hidden="true"
+              />
+              <span className="connect-button__label">{walletButtonLabel}</span>
+            </button>
           </div>
         </div>
+      </header>
 
+      <nav className="tab-bar" aria-label="Primary">
+        {NAV_ITEMS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            className={`tab-bar__tab${activePage === item.id ? ' tab-bar__tab--active' : ''}`}
+            onClick={(event) => goToPage(item.id, event)}
+            aria-current={activePage === item.id ? 'page' : undefined}
+          >
+            <TabIcon id={item.id} />
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </nav>
+
+      <div className="app-main">
         {activePage !== 'home' ? (
           <section className="top-band top-band--page">
             <div className="top-band__content">
-              <p className="eyebrow">Payments</p>
+              <p className="eyebrow">
+                {activePage === 'seller' && 'Seller link'}
+                {activePage === 'buyer' && 'Buyer checkout'}
+                {activePage === 'manage' && 'Escrow lifecycle'}
+                {activePage === 'faq' && 'Questions'}
+              </p>
               <h1>
-                {activePage === 'seller' && 'Create and share a polished payment link for every deal.'}
-                {activePage === 'buyer' && 'Open a listing link, review the order, and create escrow.'}
-                {activePage === 'manage' && 'Approve, fund, release, refund, inspect live escrows, and review wallet activity.'}
-                {activePage === 'faq' && 'Everything buyers and sellers need to understand ArcEscrow.'}
+                {activePage === 'seller' && (
+                  <>
+                    Create and share a polished <em className="serif-italic">payment link</em> for every deal.
+                  </>
+                )}
+                {activePage === 'buyer' && (
+                  <>
+                    Open a listing link, review the order, and create <em className="serif-italic">escrow</em>.
+                  </>
+                )}
+                {activePage === 'manage' && (
+                  <>
+                    Approve, fund, release, refund, inspect <em className="serif-italic">live escrows</em>, and review
+                    wallet activity.
+                  </>
+                )}
+                {activePage === 'faq' && (
+                  <>
+                    Everything buyers and sellers need to understand <em className="serif-italic">ArcEscrow</em>.
+                  </>
+                )}
               </h1>
               <p className="lede">
                 {activePage === 'seller' &&
@@ -1648,33 +1742,69 @@ function App() {
             <section className="top-band top-band--dashboard home-hero">
               <div className="top-band__content">
                 <p className="eyebrow">One link, one escrow</p>
-                <h1>Turn any deal into a link you can send in one message.</h1>
+                <h1>
+                  Turn <em className="serif-italic">any</em> deal into a link you can send in one message.
+                </h1>
                 <p className="lede">
                   Create a listing, share the link, and let the buyer fund it themselves. ArcEscrow handles delivery confirmation, disputes, and the 7-day timeout automatically.
                 </p>
                 <div className="hero-links">
-                  <button type="button" onClick={() => goToPage('buyer')}>Create Escrow</button>
+                  <button type="button" onClick={() => goToPage('buyer')}>
+                    Create Escrow <span aria-hidden="true">&rarr;</span>
+                  </button>
                   <button type="button" className="button-secondary" onClick={() => goToPage('seller')}>Explore Listings</button>
                 </div>
+                <dl className="hero-meta">
+                  <div>
+                    <dt>Network</dt>
+                    <dd>Arc · Chain ID {ARC_TESTNET.chainId}</dd>
+                  </div>
+                  <div>
+                    <dt>Settles in</dt>
+                    <dd>{tokenSymbol}</dd>
+                  </div>
+                  <div>
+                    <dt>Auto-release</dt>
+                    <dd>{DISPUTE_TIMEOUT_LABEL} timeout</dd>
+                  </div>
+                </dl>
               </div>
-              <div className="hero-ticket" aria-label="ArcEscrow volume">
-                <div className="hero-ticket__top">
-                  <p className="hero-ticket__kicker">Live · all escrows</p>
-                  <span className="hero-ticket__label">Escrow volume</span>
-                  <strong className="hero-ticket__amount">
-                    {isEscrowVolumeLoading && escrowVolume == null
-                      ? 'Syncing...'
-                      : `${formatTokenAmount(escrowVolume, tokenDecimals)} ${tokenSymbol}`}
-                  </strong>
+              <div className="ticket hero-ticket" aria-label="ArcEscrow volume">
+                <div className="ticket__head">
+                  <p className="ticket__kicker">Live · all escrows</p>
+                  <span className="ticket__tag">On-chain</span>
+                </div>
+                <h2 className="ticket__title">Escrow volume</h2>
+                <p className="ticket__amount">
+                  {isEscrowVolumeLoading && escrowVolume == null ? (
+                    'Syncing...'
+                  ) : (
+                    <>
+                      {formatTokenAmount(escrowVolume, tokenDecimals)}{' '}
+                      <span className="ticket__amount-unit">{tokenSymbol}</span>
+                    </>
+                  )}
+                </p>
+                <div className="ticket__perforation" aria-hidden="true" />
+                <dl className="ticket__rows">
+                  <div>
+                    <dt>Network</dt>
+                    <dd>{networkLabel}</dd>
+                  </div>
+                  <div>
+                    <dt>Chain ID</dt>
+                    <dd>{ARC_TESTNET.chainId}</dd>
+                  </div>
                   {escrowVolumeBlock ? (
-                    <p className="hero-ticket__caption">Synced as of block {escrowVolumeBlock.toLocaleString()}</p>
+                    <div>
+                      <dt>Synced as of block</dt>
+                      <dd>{escrowVolumeBlock.toLocaleString()}</dd>
+                    </div>
                   ) : null}
-                </div>
-                <div className="hero-ticket__tear" />
-                <div className="hero-ticket__bottom">
-                  <span className="hero-ticket__status">On-chain</span>
-                  <span className="hero-ticket__network">{networkLabel}</span>
-                </div>
+                </dl>
+                <button type="button" className="button-secondary ticket__action" onClick={() => goToPage('manage')}>
+                  View escrows
+                </button>
               </div>
             </section>
 
@@ -1687,7 +1817,13 @@ function App() {
                   </div>
                 </div>
                 {!hasConnectedWallet ? (
-                  <p className="hint">Connect a wallet to see your most recent escrows.</p>
+                  <div className="empty-state">
+                    <h3>Connect a wallet</h3>
+                    <p className="hint">Connect a wallet to see your most recent escrows.</p>
+                    <button type="button" onClick={openWalletModal}>
+                      Connect Wallet
+                    </button>
+                  </div>
                 ) : isDashboardLoading ? (
                   <p className="hint">Loading wallet escrows from the contract...</p>
                 ) : recentEscrows.length ? (
@@ -1763,31 +1899,37 @@ function App() {
           <div className="toolbar">
             <div>
               <p className="section-label">Overview</p>
-              <h2>Choose a workflow below or jump into the next step.</h2>
+              <h2>
+                <SerifHeadingText text="Choose a workflow below or jump into the next step." />
+              </h2>
             </div>
           </div>
         ) : null}
 
         <div className="page-grid">
           <button type="button" className="panel page-card" onClick={() => goToPage('seller')}>
-            <p className="section-label">Seller</p>
+            <p className="page-card__role">Seller</p>
             <h3>Create and share links</h3>
             <p>Build a buyer-ready payment link with title, description, and price.</p>
+            <span className="page-card__go">Create a link <span aria-hidden="true">&rarr;</span></span>
           </button>
           <button type="button" className="panel page-card" onClick={() => goToPage('buyer')}>
-            <p className="section-label">Buyer</p>
+            <p className="page-card__role">Buyer</p>
             <h3>Create escrow</h3>
             <p>Open a seller link, review the deal, and create the escrow transaction.</p>
+            <span className="page-card__go">Open a link <span aria-hidden="true">&rarr;</span></span>
           </button>
           <button type="button" className="panel page-card" onClick={() => goToPage('manage')}>
-            <p className="section-label">Manage</p>
+            <p className="page-card__role">Manage</p>
             <h3>Run the lifecycle</h3>
             <p>Approve, fund, release, refund, and inspect escrows already created onchain.</p>
+            <span className="page-card__go">Run escrows <span aria-hidden="true">&rarr;</span></span>
           </button>
           <button type="button" className="panel page-card" onClick={() => goToPage('faq')}>
-            <p className="section-label">FAQ</p>
+            <p className="page-card__role">FAQ</p>
             <h3>Understand the flow</h3>
             <p>Read the practical explanation of how ArcEscrow works for both sides.</p>
+            <span className="page-card__go">Read answers <span aria-hidden="true">&rarr;</span></span>
           </button>
         </div>
 
@@ -2007,6 +2149,33 @@ function App() {
             </div>
           </form>
 
+          <aside className="ticket page-section page-section--seller" aria-label="Buyer preview of your listing">
+            <div className="ticket__head">
+              <p className="ticket__kicker">Buyer preview</p>
+              <span className="ticket__tag">{listingLink ? 'Link ready' : 'Draft'}</span>
+            </div>
+            <h2 className="ticket__title">{listingForm.title || 'Your listing title'}</h2>
+            <p className="ticket__amount">
+              {listingForm.amount || '--'} <span className="ticket__amount-unit">{tokenSymbol}</span>
+            </p>
+            <div className="ticket__perforation" aria-hidden="true" />
+            <dl className="ticket__rows">
+              <div>
+                <dt>Seller</dt>
+                <dd>{activeWalletAddress ? shortenAddress(activeWalletAddress) : 'Connect seller wallet'}</dd>
+              </div>
+              <div>
+                <dt>Arbiter</dt>
+                <dd>{listingForm.arbiter ? shortenAddress(listingForm.arbiter) : 'Not set'}</dd>
+              </div>
+              <div>
+                <dt>Description</dt>
+                <dd>{listingForm.description || 'No description added yet.'}</dd>
+              </div>
+            </dl>
+            <p className="hint">This is exactly what the buyer sees when they open your link.</p>
+          </aside>
+
           <form className="panel panel--wide page-section page-section--buyer" onSubmit={handleCreateEscrow}>
             <div className="panel__header">
               <div>
@@ -2126,6 +2295,36 @@ function App() {
             {status ? <p className="inline-status">{status}</p> : null}
             {error ? <p className="inline-error">{error}</p> : null}
           </form>
+
+          <aside className="ticket page-section page-section--buyer" aria-label="Escrow summary">
+            <div className="ticket__head">
+              <p className="ticket__kicker">Escrow summary</p>
+              <span className={`status-pill status-pill--${(escrowRecord?.state || 'Created').toLowerCase()}`}>
+                {escrowRecord?.state || 'Created'}
+              </span>
+            </div>
+            <h2 className="ticket__title">{createForm.title || (escrowRecord ? `Escrow #${escrowRecord.id}` : 'Your escrow')}</h2>
+            <p className="ticket__amount">
+              {createForm.amount || (escrowRecord ? formatTokenAmount(escrowRecord.amount, tokenDecimals) : '--')}{' '}
+              <span className="ticket__amount-unit">{tokenSymbol}</span>
+            </p>
+            <div className="ticket__perforation" aria-hidden="true" />
+            <EscrowStepper state={escrowRecord?.state || 'Created'} />
+            <dl className="ticket__rows">
+              <div>
+                <dt>Seller</dt>
+                <dd>{createForm.seller ? shortenAddress(createForm.seller) : 'From seller link'}</dd>
+              </div>
+              <div>
+                <dt>Arbiter</dt>
+                <dd>{createForm.arbiter ? shortenAddress(createForm.arbiter) : 'Not set'}</dd>
+              </div>
+              <div>
+                <dt>Timeout</dt>
+                <dd>{DISPUTE_TIMEOUT_LABEL} dispute timeout</dd>
+              </div>
+            </dl>
+          </aside>
 
           <form className="panel page-section page-section--manage" onSubmit={handleApprove}>
             <div className="panel__header">
@@ -2560,59 +2759,61 @@ function App() {
         <section className="faq-section page-section page-section--faq">
           <div className="faq-section__intro">
             <p className="section-label">FAQ</p>
-            <h2>How ArcEscrow works</h2>
+            <h2>
+              <SerifHeadingText text="How ArcEscrow works" />
+            </h2>
           </div>
           <div className="faq-grid">
-            <article className="panel faq-item">
-              <h3>How does a seller use the app?</h3>
+            <details className="panel faq-item">
+              <summary>How does a seller use the app?</summary>
               <p>
                 The seller connects a wallet, fills in the item title, description, and price, then
                 generates a buyer link. That link carries the seller address and listing details so
                 the buyer lands on a ready-to-use order page.
               </p>
-            </article>
-            <article className="panel faq-item">
-              <h3>How does a buyer pay safely?</h3>
+            </details>
+            <details className="panel faq-item">
+              <summary>How does a buyer pay safely?</summary>
               <p>
                 The buyer opens the seller link, reviews the order, and creates an escrow on Arc
                 Network. After that, the buyer approves USDC and funds the escrow contract instead
                 of sending funds directly to the seller.
               </p>
-            </article>
-            <article className="panel faq-item">
-              <h3>What do approve, fund, release, and refund mean?</h3>
+            </details>
+            <details className="panel faq-item">
+              <summary>What do approve, fund, release, and refund mean?</summary>
               <p>
                 Approve gives the escrow contract permission to move the exact USDC amount. Fund
                 locks the buyer&apos;s funds in the contract. Release sends the locked funds to the
                 seller. Refund returns the locked funds to the buyer.
               </p>
-            </article>
-            <article className="panel faq-item">
-              <h3>Why do I need the escrow ID?</h3>
+            </details>
+            <details className="panel faq-item">
+              <summary>Why do I need the escrow ID?</summary>
               <p>
                 Every escrow created onchain gets its own ID. The app uses that ID to load the
                 escrow record and to run the next steps like approval, funding, release, refund, and
                 inspection.
               </p>
-            </article>
-            <article className="panel faq-item">
-              <h3>Who controls the escrow right now?</h3>
+            </details>
+            <details className="panel faq-item">
+              <summary>Who controls the escrow right now?</summary>
               <p>
                 In the currently connected contract flow, the buyer creates the escrow, funds it,
                 and can release or refund it. The seller prepares the listing link, but the escrow
                 lifecycle itself is still buyer-controlled in this live version.
               </p>
-            </article>
-            <article className="panel faq-item">
-              <h3>What network and token does ArcEscrow use?</h3>
+            </details>
+            <details className="panel faq-item">
+              <summary>What network and token does ArcEscrow use?</summary>
               <p>
                 This app is configured for Arc Testnet and settles with USDC. Users should connect
                 an EVM wallet, switch to Arc Testnet, and make sure they hold enough test USDC to
                 create and fund escrows.
               </p>
-            </article>
-            <article className="panel faq-item">
-              <h3>Where do I get test USDC?</h3>
+            </details>
+            <details className="panel faq-item">
+              <summary>Where do I get test USDC?</summary>
               <p>
                 Use the Circle faucet at{' '}
                 <a href="https://faucet.circle.com/" target="_blank" rel="noreferrer">
@@ -2620,11 +2821,20 @@ function App() {
                 </a>{' '}
                 to request test funds before creating or funding an escrow on Arc Testnet.
               </p>
-            </article>
+            </details>
           </div>
         </section>
 
         <footer className="app-footer">
+          <p className="app-footer__brand">ArcEscrow</p>
+          <button
+            type="button"
+            className="app-footer__gradient"
+            onClick={() => setIsPaletteSheetOpen(true)}
+            aria-haspopup="dialog"
+          >
+            Gradient: {activePalette.name} · tap the swatch to change
+          </button>
           <p>Developed by Vickman</p>
           <a
             className="social-link"
@@ -2641,6 +2851,116 @@ function App() {
             </svg>
           </a>
         </footer>
+
+        {isPaletteSheetOpen ? (
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Choose a gradient palette">
+            <button
+              type="button"
+              className="sheet__backdrop"
+              aria-label="Close palette picker"
+              onClick={() => setIsPaletteSheetOpen(false)}
+            />
+            <section className="sheet__panel sheet__panel--palette">
+              <div className="sheet__head">
+                <div>
+                  <p className="eyebrow">Cinematic gradients</p>
+                  <h2>
+                    Choose a <em className="serif-italic">gradient</em>
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  className="sheet__close"
+                  aria-label="Close palette picker"
+                  title="Close"
+                  onClick={() => setIsPaletteSheetOpen(false)}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+              <div className="palette-grid" role="group" aria-label="Cinematic gradient palettes">
+                {CINEMATIC_PALETTES.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    className={`palette-option${palette === item.id ? ' palette-option--active' : ''}`}
+                    aria-pressed={palette === item.id}
+                    onClick={() => {
+                      setPalette(item.id)
+                      setIsPaletteSheetOpen(false)
+                    }}
+                  >
+                    <span
+                      className="palette-option__preview"
+                      aria-hidden="true"
+                      style={{ background: `linear-gradient(135deg, ${item.stops.join(', ')})` }}
+                    />
+                    <span className="palette-option__name">{item.name}</span>
+                    <span className="palette-option__hex">{item.stops.join(' · ')}</span>
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+        ) : null}
+
+        {isWalletSheetOpen && hasConnectedWallet ? (
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Wallet account">
+            <button
+              type="button"
+              className="sheet__backdrop"
+              aria-label="Close wallet account"
+              onClick={() => setIsWalletSheetOpen(false)}
+            />
+            <section className="sheet__panel sheet__panel--wallet">
+              <div className="sheet__head">
+                <div>
+                  <p className="eyebrow">{walletMode === 'circle' ? 'Circle Wallet' : 'Browser Wallet'}</p>
+                  <h2>{shortenAddress(activeWalletAddress)}</h2>
+                </div>
+                <button
+                  type="button"
+                  className="sheet__close"
+                  aria-label="Close wallet account"
+                  title="Close"
+                  onClick={() => setIsWalletSheetOpen(false)}
+                >
+                  <span aria-hidden="true">×</span>
+                </button>
+              </div>
+              <dl className="ticket__rows">
+                <div>
+                  <dt>Balance</dt>
+                  <dd>{walletBalanceLabel}</dd>
+                </div>
+                <div>
+                  <dt>Network</dt>
+                  <dd>{networkLabel}</dd>
+                </div>
+                <div>
+                  <dt>Chain ID</dt>
+                  <dd>{activeChainId || ARC_TESTNET.chainId}</dd>
+                </div>
+              </dl>
+              <div className="sheet__actions">
+                <button type="button" className="button-secondary" onClick={handleCopyWalletAddress}>
+                  {hasCopiedWalletAddress ? 'Address copied' : 'Copy address'}
+                </button>
+                <button type="button" className="button-secondary" onClick={handleRefreshWallet}>
+                  Refresh wallet
+                </button>
+                {hasConnectedWallet && !isCorrectNetwork && chainId ? (
+                  <button type="button" className="button-accent" onClick={switchToArcTestnet} disabled={isBusy}>
+                    Switch to Arc
+                  </button>
+                ) : null}
+                <button type="button" className="button-danger" onClick={disconnectWallet}>
+                  Disconnect
+                </button>
+              </div>
+            </section>
+          </div>
+        ) : null}
 
         {isWalletModalOpen ? (
           <div className="wallet-modal" role="dialog" aria-modal="true" aria-label="Choose a wallet">
