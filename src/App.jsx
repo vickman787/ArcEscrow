@@ -1749,10 +1749,10 @@ function App() {
                   Create a listing, share the link, and let the buyer fund it themselves. ArcEscrow handles delivery confirmation, disputes, and the 7-day timeout automatically.
                 </p>
                 <div className="hero-links">
-                  <button type="button" onClick={() => goToPage('buyer')}>
-                    Create Escrow <span aria-hidden="true">&rarr;</span>
+                  <button type="button" onClick={() => goToPage('seller')}>
+                    Create a deal link <span aria-hidden="true">&rarr;</span>
                   </button>
-                  <button type="button" className="button-secondary" onClick={() => goToPage('seller')}>Explore Listings</button>
+                  <button type="button" className="button-secondary" onClick={() => goToPage('buyer')}>Open a buyer link</button>
                 </div>
                 <dl className="hero-meta">
                   <div>
