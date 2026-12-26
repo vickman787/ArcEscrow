@@ -1,0 +1,13 @@
+{
+  "name": "ArcEscrow",
+  "short_name": "ArcEscrow",
+  "description": "Turn any deal into a link you can send in one message. Secure escrow on Arc Network, settled in USDC.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#07111F",
+  "theme_color": "#07111F",
+  "icons": [
+    { "src": "/arcescrow-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/api/icon", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

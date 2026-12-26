@@ -1,32 +1,45 @@
 # ArcEscrow brand assets
 
-The mark is the "Trust Triangle": two cobalt nodes at the base (buyer and seller)
-and a gold node at the apex (arbiter) — the three parties to every escrow.
+Cinematic gradient design. The mark is an arc with three nodes: arc stroke
+in p2, end dots in p1 (buyer and seller), top dot in p2. Wordmark is
+"Arc" in ink plus "Escrow" in p2.
+
+Default palette, Ocean Solitude:
+
+| Token | Hex |
+| --- | --- |
+| p1 (ink) | `#EAF3F5` |
+| p2 (accent) | `#78B0BE` |
+| p3 (mid) | `#244A73` |
+| p4 (deep base) | `#07111F` |
+
+Nine further palettes ship in the app and re-light the whole UI; see
+`src/index.css`. Display type is Cormorant Garamond 600 (italic accent
+word), body/UI type is Manrope.
 
 | File | Size | Use |
 | --- | --- | --- |
-| `arcescrow-mark.svg` | vector | Source of truth. Theme-aware: switches to lighter cobalt/gold on dark backgrounds via `prefers-color-scheme`. Used in-app as favicon and navbar logo. |
-| `arcescrow-x-avatar-400.png` | 400×400 | X / social profile picture. Mark is centered well inside the circular safe area, so it survives the circle crop. |
-| `arcescrow-x-banner-1500x500.png` | 1500×500 | X profile banner. Content is centre-aligned to stay clear of the avatar, which X overlays on the lower left. |
-| `arcescrow-logo-dark-512.png` | 512×512 | Square app icon on the dark brand tile. For Circle Console, Google account photo, and anywhere a solid square icon is required. |
-| `arcescrow-mark-transparent-512.png` | 512×512 | Mark only, transparent background, darker cobalt/gold tuned for **light** backgrounds (white email bodies, light docs). |
+| `arcescrow-mark.svg` | vector | Mark only, transparent, for dark backgrounds. |
+| `../public/arcescrow-mark.svg` | vector | Favicon: mark on dark rounded gradient tile. |
+| `../api/icon.js` | 180x180 PNG | Apple touch icon, served at `/api/icon`. |
+| `../api/email-logo.js` | 660x160 PNG | Email logo, transparent, for white email bodies, served at `/api/email-logo`. |
+| `../api/og.js` | 1200x630 PNG | Social preview, served at `/api/og`. |
+| `arcescrow-x-avatar-400.png` | 400x400 | X / social profile picture. |
+| `arcescrow-x-banner-1500x500.png` | 1500x500 | X profile banner. |
+| `arcescrow-logo-dark-512.png` | 512x512 | Square app icon on the dark gradient tile. |
+| `arcescrow-mark-transparent-512.png` | 512x512 | Mark only, transparent, for dark backgrounds. |
+| `arcescrow-email-logo-660x160.png` | 660x160 | Email logo, transparent, for white email bodies. |
+| `social/post-*.png` | 1600x900 | Social posts. |
 
-## Palette
-
-| Token | Light backgrounds | Dark backgrounds |
-| --- | --- | --- |
-| Cobalt (primary) | `#2451C4` | `#6D94E6` |
-| Gold (accent) | `#C17D0F` | `#EAB648` |
-| Ground | `#FBFAF6` | `#0A0E1A` |
-
-Display type is Unbounded 800; body type is Work Sans 400/500. Both are
-self-hosted in `src/index.css` as base64 woff2, so no CDN is needed.
+PNGs are binary and cannot travel through the text-only GitHub snapshot
+push. Regenerate them with `python3 scripts/generate-brand-assets.py`
+(Pillow), then upload through a binary-capable route. The served icons
+above avoid that entirely by embedding the PNG as base64 in `api/*.js`.
 
 ## Note on the Circle OTP email
 
-The "Your ArcEscrow verification code" email is composed and sent by Circle, not
-by this app — the server only calls `/v1/w3s/users/email/token`
-(`server/circle-api.js`). Its logo, sender name, and links are configured in the
-Circle Developer Console, so adding the logo there is a dashboard change rather
-than a code change. Upload `arcescrow-logo-dark-512.png` (or the transparent
-variant if Circle composites onto white).
+The "Your ArcEscrow verification code" email is composed and sent by
+Circle, not by this app. Its logo, sender name, and links are configured
+in the Circle Developer Console. Point the logo at
+`https://arcescrow.xyz/api/email-logo`, or upload
+`arcescrow-logo-dark-512.png`.

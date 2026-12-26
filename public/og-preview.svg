@@ -1,36 +1,21 @@
 <svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <rect width="1200" height="630" rx="36" fill="#0a0e1a"/>
-  <rect x="24" y="24" width="1152" height="582" rx="28" fill="url(#paint0_linear)"/>
-  <circle cx="1032" cy="112" r="200" fill="url(#paint1_radial)" fill-opacity="0.2"/>
-  <circle cx="144" cy="580" r="230" fill="url(#paint2_radial)" fill-opacity="0.3"/>
-
-  <path d="M116,95 L131.7,120.8 L100.3,120.8 Z" fill="none" stroke="#6d94e6" stroke-width="2.8" stroke-linejoin="round" opacity="0.55"/>
-  <circle cx="100.3" cy="120.8" r="6.7" fill="#6d94e6"/>
-  <circle cx="131.7" cy="120.8" r="6.7" fill="#6d94e6"/>
-  <circle cx="116" cy="95" r="7.3" fill="#eab648"/>
-
-  <text x="160" y="103" fill="#eab648" font-family="Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.3">Arc</text>
-  <text x="207" y="103" fill="#f0ede6" font-family="Arial, sans-serif" font-size="26" font-weight="800" letter-spacing="-0.3">Escrow</text>
-
-  <text x="88" y="270" fill="#f5f7f8" font-family="Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-0.5">Turn any deal into a</text>
-  <text x="88" y="336" fill="#f5f7f8" font-family="Arial, sans-serif" font-size="58" font-weight="800" letter-spacing="-0.5">link you can send.</text>
-  <text x="88" y="404" fill="rgba(240,237,230,0.78)" font-family="Arial, sans-serif" font-size="25" font-weight="400">Seller shares it. Buyer funds it. Settled transparently onchain.</text>
-
-  <rect x="88" y="486" width="204" height="52" rx="26" fill="rgba(240,237,230,0.1)"/>
-  <text x="116" y="519" fill="#f0ede6" font-family="Arial, sans-serif" font-size="22" font-weight="700">arcescrow.xyz</text>
-
   <defs>
-    <linearGradient id="paint0_linear" x1="46" y1="34" x2="1105" y2="606" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#121a33"/>
-      <stop offset="1" stop-color="#0a0e1a"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#244A73"/>
+      <stop offset="1" stop-color="#07111F"/>
     </linearGradient>
-    <radialGradient id="paint1_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1032 112) rotate(90) scale(200)">
-      <stop stop-color="#d98f12"/>
-      <stop offset="1" stop-color="#d98f12" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="paint2_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(144 580) rotate(90) scale(230)">
-      <stop stop-color="#3f6fe0"/>
-      <stop offset="1" stop-color="#3f6fe0" stop-opacity="0"/>
-    </radialGradient>
   </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <path d="M70 104 C82 72 126 72 138 104" fill="none" stroke="#78B0BE" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="70" cy="104" r="9" fill="#EAF3F5"/>
+  <circle cx="138" cy="104" r="9" fill="#EAF3F5"/>
+  <circle cx="104" cy="82" r="9" fill="#78B0BE"/>
+  <text x="162" y="106" fill="#EAF3F5" font-family="Manrope, Arial, sans-serif" font-size="42" font-weight="800">Arc<tspan fill="#78B0BE">Escrow</tspan></text>
+  <text x="72" y="196" fill="#78B0BE" font-family="Manrope, Arial, sans-serif" font-size="19" font-weight="800" letter-spacing="4">ONE LINK, ONE ESCROW</text>
+  <text x="70" y="292" fill="#EAF3F5" font-family="Cormorant Garamond, Georgia, serif" font-size="88" font-weight="600">Turn <tspan fill="#78B0BE" font-style="italic">any</tspan> deal</text>
+  <text x="70" y="386" fill="#EAF3F5" font-family="Cormorant Garamond, Georgia, serif" font-size="88" font-weight="600">into a link you can</text>
+  <text x="70" y="480" fill="#EAF3F5" font-family="Cormorant Garamond, Georgia, serif" font-size="88" font-weight="600">send in one message.</text>
+  <text x="72" y="540" fill="#C8D8E0" font-family="Manrope, Arial, sans-serif" font-size="25">Seller shares it. Buyer funds it. Settled on Arc.</text>
+  <rect x="70" y="560" width="198" height="50" rx="25" fill="#EAF3F5"/>
+  <text x="169" y="593" fill="#07111F" font-family="Manrope, Arial, sans-serif" font-size="22" font-weight="800" text-anchor="middle">arcescrow.xyz</text>
 </svg>

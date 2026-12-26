@@ -20,30 +20,30 @@ async function loadCircleSdkClass() {
   return circleSdkPromise
 }
 
-function getCircleTheme(theme) {
-  const dark = theme === 'dark'
-
+function getCircleTheme() {
+  // Cinematic gradient design, Ocean Solitude. The app is dark-only,
+  // so the Circle sheet always uses the dark palette.
   return {
-    backdrop: dark ? '#0a0e1a' : '#0d1220',
-    backdropOpacity: dark ? 0.82 : 0.7,
-    bg: dark ? '#191713' : '#ffffff',
-    textMain: dark ? '#f0ede6' : '#181614',
-    textMain2: dark ? '#d9d4c8' : '#3a352f',
-    textAuxiliary: dark ? '#b3ac9f' : '#565049',
-    textAuxiliary2: dark ? '#8f8878' : '#6e675c',
-    textPlaceholder: dark ? '#8f8878' : '#948e83',
-    divider: dark ? 'rgba(240, 237, 230, 0.13)' : 'rgba(24, 22, 20, 0.14)',
-    interactiveBg: dark ? '#1e1b16' : '#ffffff',
-    inputBg: dark ? '#17140f' : '#fbfcfb',
-    inputText: dark ? '#f0ede6' : '#181614',
-    inputBorderFocused: dark ? '#6d94e6' : '#2451c4',
-    mainBtnBg: dark ? '#6d94e6' : '#2451c4',
-    mainBtnBgOnHover: dark ? '#8fabf0' : '#1c3fa0',
-    mainBtnText: '#f5f7f8',
-    secondBtnBorder: dark ? 'rgba(240, 237, 230, 0.28)' : 'rgba(24, 22, 20, 0.3)',
-    secondBtnBgOnHover: dark ? '#1e1b16' : '#f8f7f2',
-    secondBtnText: dark ? '#f0ede6' : '#181614',
-    titleGradients: ['#f8cf72', '#2451c4'],
+    backdrop: '#07111f',
+    backdropOpacity: 0.82,
+    bg: '#0d1b2e',
+    textMain: '#eaf3f5',
+    textMain2: '#c8d8e0',
+    textAuxiliary: '#9db8c6',
+    textAuxiliary2: '#7d99a8',
+    textPlaceholder: '#7d99a8',
+    divider: 'rgba(234, 243, 245, 0.16)',
+    interactiveBg: '#12263d',
+    inputBg: '#0a1828',
+    inputText: '#eaf3f5',
+    inputBorderFocused: '#78b0be',
+    mainBtnBg: '#eaf3f5',
+    mainBtnBgOnHover: '#cfe0e6',
+    mainBtnText: '#07111f',
+    secondBtnBorder: 'rgba(234, 243, 245, 0.28)',
+    secondBtnBgOnHover: '#12263d',
+    secondBtnText: '#eaf3f5',
+    titleGradients: ['#78b0be', '#244a73'],
   }
 }
 

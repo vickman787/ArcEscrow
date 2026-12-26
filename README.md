@@ -1,16 +1,26 @@
-# React + Vite
+# ArcEscrow
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Turn any deal into a link you can send in one message.
 
-Currently, two official plugins are available:
+Secure escrow on Arc Network (Chain ID 5042002), settled in USDC. The
+seller creates a payment link, the buyer opens it and funds the deal, and
+ArcEscrow handles delivery confirmation, disputes, and the 7-day
+auto-release timeout.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Live: https://arcescrow.xyz
 
-## React Compiler
+## Develop
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+```bash
+npm install
+npm run dev
+npm test
+npm run build
+```
 
-## Expanding the ESLint configuration
+## Design
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Cinematic gradient UI, Ocean Solitude by default
+(`#EAF3F5 #78B0BE #244A73 #07111F`), ten switchable palettes,
+Cormorant Garamond display type with Manrope UI type. Brand assets and
+regeneration notes live in `brand/README.md`.
